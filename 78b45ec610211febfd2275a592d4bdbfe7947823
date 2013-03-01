@@ -16,6 +16,24 @@
       "revId": "78b45ec610211febfd2275a592d4bdbfe7947823",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "QiRmMiyY",
+        "filename": "build.gradle",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1001414
+      },
+      "writtenOn": "2013-03-01T17:21:18Z",
+      "side": 1,
+      "message": "all the build related libraries are under the same .build subgroup (builder, gradle-plugin, jobb, manif-merger). It\u0027s just a way to orginaze the libs in groups and subgroups.\n\nI filter out all android tools packages, so I look for the common top group.",
+      "parentUuid": "QeezTY08",
+      "revId": "78b45ec610211febfd2275a592d4bdbfe7947823",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
