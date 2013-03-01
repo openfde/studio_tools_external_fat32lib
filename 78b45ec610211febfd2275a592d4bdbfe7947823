@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "QeezTY08",
+        "filename": "build.gradle",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1010055
+      },
+      "writtenOn": "2013-03-01T02:42:18Z",
+      "side": 1,
+      "message": "What does the name \"tools.build\" signify? I see you are filtering out on com.android.tools, but is there any reason fat32lib has a build suffix?",
+      "revId": "78b45ec610211febfd2275a592d4bdbfe7947823",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    }
+  ]
+}
