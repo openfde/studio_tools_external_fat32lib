@@ -129,7 +129,7 @@ final class Dummy83BufferGenerator {
     public ShortName generate83BufferNew(String longFullName)
             throws IllegalStateException {
 
-        char[] retBuffer = new char[11];
+        byte[] retBuffer = new byte[11];
 
         boolean hasRealShortName = false;// getRealShortNameInstead(longFullName,
                                          // retBuffer);
@@ -155,7 +155,7 @@ final class Dummy83BufferGenerator {
                     retBuffer[i] = '/';
                 else {
                     retBuffer[i] =
-                            invalidchar[randomNumber % invalidchar.length];
+                            (byte)(invalidchar[randomNumber % invalidchar.length]);
                     randomNumber /= invalidchar.length;
                     if (randomNumber < invalidchar.length)
                         randomNumber = Math.abs(mRandom.nextInt());

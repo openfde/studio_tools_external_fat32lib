@@ -207,7 +207,7 @@ public abstract class BootSector extends Sector {
 
     /**
      * Returns the number of clusters that are really needed to cover the
-     * data-caontaining portion of the file system.
+     * data-containing portion of the file system.
      *
      * @return the number of clusters usable for user data
      * @see #getDataSize() 

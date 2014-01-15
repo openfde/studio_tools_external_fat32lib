@@ -18,8 +18,9 @@
 
 package de.waldheinz.fs.fat;
 
-import java.math.BigInteger;
+import java.nio.charset.Charset;
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * Represents a "short" (8.3) file name as used by DOS.
@@ -27,7 +28,9 @@ import java.util.Arrays;
  * @author Matthias Treydte &lt;waldheinz at gmail.com&gt;
  */
 final class ShortName {
-
+  
+    public final static Charset ASCII = Charset.forName("ASCII");
+  
     /**
      * These are taken from the FAT specification.
      */
@@ -36,6 +39,8 @@ final class ShortName {
             0x3C, 0x3D, 0x3E, 0x3F, 0x5B, 0x5C, 0x5D, 0x7C
     };
 
+    private final static byte ASCII_SPACE = 0x20;
+    
     /**
      * The name of the "current directory" (".") entry of a FAT directory.
      */
@@ -46,7 +51,7 @@ final class ShortName {
      */
     public final static ShortName DOT_DOT = new ShortName("..", ""); // NOI18N
 
-    private final char[] name;
+    private final byte[] nameBytes;
     private boolean mShortNameOnly;
 
     private ShortName(String nameExt) {
@@ -57,40 +62,40 @@ final class ShortName {
         final String nameString, extString;
 
         if (i < 0) {
-            nameString = nameExt.toUpperCase();
+            nameString = nameExt.toUpperCase(Locale.ROOT);
             extString = "";
         } else {
-            nameString = nameExt.substring(0, i).toUpperCase();
-            extString = nameExt.substring(i + 1).toUpperCase();
+            nameString = nameExt.substring(0, i).toUpperCase(Locale.ROOT);
+            extString = nameExt.substring(i + 1).toUpperCase(Locale.ROOT);
         }
 
-        this.name = toCharArray(nameString, extString);
-        checkValidChars(this.name);
+        this.nameBytes = toByteArray(nameString, extString);
+        checkValidChars(this.nameBytes);
     }
 
     ShortName(String name, String ext) {
-        this.name = toCharArray(name, ext);
+        this.nameBytes = toByteArray(name, ext);
     }
 
-    ShortName(char[] name) {
-        this.name = name;
+    ShortName(byte[] name) {
+        this.nameBytes = name;
     }
 
-    public ShortName(char[] nameArr, char[] extArr) {
-        char[] result = new char[11];
+    public ShortName(byte[] nameArr, byte[] extArr) {
+        byte[] result = new byte[11];
         System.arraycopy(nameArr, 0, result, 0, nameArr.length);
         System.arraycopy(extArr, 0, result, 8, extArr.length);
-        this.name = result;
+        this.nameBytes = result;
     }
 
-    private static char[] toCharArray(String name, String ext) {
+    private static byte[] toByteArray(String name, String ext) {
         checkValidName(name);
         checkValidExt(ext);
 
-        final char[] result = new char[11];
-        Arrays.fill(result, ' ');
-        System.arraycopy(name.toCharArray(), 0, result, 0, name.length());
-        System.arraycopy(ext.toCharArray(), 0, result, 8, ext.length());
+        final byte[] result = new byte[11];
+        Arrays.fill(result, ASCII_SPACE);
+        System.arraycopy(name.getBytes(ASCII), 0, result, 0, name.length());
+        System.arraycopy(ext.getBytes(ASCII), 0, result, 8, ext.length());
 
         return result;
     }
@@ -104,7 +109,7 @@ final class ShortName {
     public byte checkSum() {
         final byte[] dest = new byte[11];
         for (int i = 0; i < 11; i++)
-            dest[i] = (byte) name[i];
+            dest[i] = nameBytes[i];
 
         int sum = dest[0];
         for (int i = 1; i < 11; i++) {
@@ -150,15 +155,15 @@ final class ShortName {
     }
 
     public static ShortName parse(byte[] data) {
-        final char[] nameArr = new char[8];
+        final byte[] nameArr = new byte[8];
 
         for (int i = 0; i < nameArr.length; i++) {
-            nameArr[i] = (char) LittleEndian.getUInt8(data, i);
+            nameArr[i] = (byte) LittleEndian.getUInt8(data, i);
         }
 
-        final char[] extArr = new char[3];
+        final byte[] extArr = new byte[3];
         for (int i = 0; i < extArr.length; i++) {
-            extArr[i] = (char) LittleEndian.getUInt8(data, 0x08 + i);
+            extArr[i] = (byte) LittleEndian.getUInt8(data, 0x08 + i);
         }
 
         return new ShortName(nameArr, extArr);
@@ -166,25 +171,22 @@ final class ShortName {
 
     public void write(byte[] dest) {
         for (int i = 0; i < 11; i++) {
-            dest[i] = (byte) name[i];
+            dest[i] = nameBytes[i];
         }
     }
 
     public String asSimpleString() {
-        return new String(this.name).trim();
+        return new String(this.nameBytes).trim();
     }
 
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < this.name.length; i++) {
-            sb.append(Integer.toHexString(name[i]));
+        for (int i = 0; i < this.nameBytes.length; i++) {
+            sb.append(Integer.toHexString(nameBytes[i]));
             sb.append(' ');
         }
-        return getClass().getSimpleName() +
-                " [" +
-                asSimpleString() + " -- " +
-                sb.toString() + "]"; // NOI18N
+        return "ShortName [" + asSimpleString() + "]"; //NOI18N
     }
 
     private static void checkValidName(String name) {
@@ -218,12 +220,12 @@ final class ShortName {
         }
 
         final ShortName other = (ShortName) obj;
-        return Arrays.equals(name, other.name);
+        return Arrays.equals(nameBytes, other.nameBytes);
     }
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(this.name);
+        return Arrays.hashCode(this.nameBytes);
     }
 
     public void setHasShortNameOnly(boolean hasShortNameOnly) {
@@ -238,10 +240,10 @@ final class ShortName {
      * Checks if the specified char array consists only of "valid" byte values
      * according to the FAT specification.
      * 
-     * @param chars the char array to test
+     * @param chars the byte array to test
      * @throws IllegalArgumentException if invalid chars are contained
      */
-    public static void checkValidChars(char[] chars)
+    public static void checkValidChars(byte[] chars)
             throws IllegalArgumentException {
 
         if (chars[0] == 0x20)
@@ -249,10 +251,7 @@ final class ShortName {
                     "0x20 can not be the first character");
 
         for (int i = 0; i < chars.length; i++) {
-            if ((chars[i] & 0xff) != chars[i])
-                throw new IllegalArgumentException("multi-byte character at " + i);
-
-            final byte toTest = (byte) (chars[i] & 0xff);
+            final byte toTest = chars[i];
 
             if (toTest < 0x20 && toTest != 0x05)
                 throw new IllegalArgumentException("character < 0x20 at" + i);
