@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -88,6 +89,10 @@ public final class FatLfnDirectory
         this.dbg = new Dummy83BufferGenerator();
         
         parseLfn();
+    }
+    
+    Fat getFat() {
+        return fat;
     }
     
     FatFile getFile(FatDirectoryEntry entry) throws IOException {
@@ -204,7 +209,7 @@ public final class FatLfnDirectory
         }
         
         shortNameIndex.put(sn, e);
-        longNameIndex.put(name.toLowerCase(), e);
+        longNameIndex.put(name.toLowerCase(Locale.ROOT), e);
 
         getDirectory(real);
         
