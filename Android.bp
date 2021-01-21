@@ -13,6 +13,17 @@
 // limitations under the License.
 
 // Build a host-side library
+package {
+    default_applicable_licenses: ["tools_external_fat32lib_license"],
+}
+
+license {
+    name: "tools_external_fat32lib_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-LGPL","SPDX-license-identifier-LGPL-2.1","SPDX-license-identifier-LGPL-3.0"],
+    license_text: ["NOTICE"],
+}
+
 java_library_host {
     name: "fat32lib",
     srcs: ["src/main/java/**/*.java"],
